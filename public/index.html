@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>委員立候補フォーム</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #2b6cb0;
+      color: white;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #2b6cb0;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ebf4ff;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #1a202c;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #2b6cb0;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radio-group.horizontal {
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .radio-group.horizontal .radio-label {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .radio-label input[type="radio"] {
+      display: none;
+    }
+
+    .radio-label .radio-dot {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #cbd5e0;
+      border-radius: 50%;
+      margin-right: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s;
+    }
+
+    .radio-group.horizontal .radio-label .radio-dot {
+      display: none;
+    }
+
+    .radio-label input[type="radio"]:checked ~ .radio-dot {
+      border-color: #2b6cb0;
+      background: #2b6cb0;
+    }
+
+    .radio-label input[type="radio"]:checked ~ .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .radio-label:has(input[type="radio"]:checked) {
+      border-color: #2b6cb0;
+      background: #ebf4ff;
+      color: #2b6cb0;
+      font-weight: 600;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.05em;
+    }
+
+    .submit-btn:hover {
+      background: #2c5282;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      background: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .message {
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .message.success {
+      background: #c6f6d5;
+      color: #276749;
+      border: 1px solid #9ae6b4;
+    }
+
+    .message.error {
+      background: #fed7d7;
+      color: #c53030;
+      border: 1px solid #fc8181;
+    }
+
+    .status-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .status-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #4a5568;
+      margin-bottom: 4px;
+    }
+
+    .slot-count {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-bottom: 16px;
+    }
+
+    .slot-count .count-num {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #2b6cb0;
+    }
+
+    .slot-count .count-full {
+      color: #e53e3e;
+    }
+
+    .candidate-list {
+      list-style: none;
+    }
+
+    .candidate-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f7fafc;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .candidate-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .candidate-num {
+      font-size: 0.75rem;
+      color: #a0aec0;
+      font-weight: 700;
+      min-width: 20px;
+    }
+
+    .candidate-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .candidate-id {
+      font-size: 0.8rem;
+      color: #718096;
+    }
+
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .badge-candidate { background: #bee3f8; color: #2b6cb0; }
+    .badge-selected { background: #c6f6d5; color: #276749; }
+    .badge-not_selected { background: #e2e8f0; color: #718096; }
+
+    .empty-msg {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 0.875rem;
+      padding: 16px 0;
+    }
+
+    .no-selection-msg {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 0.875rem;
+      padding: 20px 0;
+    }
+
+    .status-link {
+      display: block;
+      text-align: center;
+      margin-top: 24px;
+      color: #2b6cb0;
+      font-size: 0.875rem;
+      text-decoration: none;
+      padding: 12px;
+      border: 1px solid #bee3f8;
+      border-radius: 8px;
+      background: #ebf4ff;
+    }
+
+    .status-link:hover {
+      background: #bee3f8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>委員立候補フォーム</h1>
+    <p>クラス委員選出システム</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-title">立候補登録</div>
+
+      <form id="candidateForm">
+        <div class="field">
+          <label class="field-label" for="name">名前</label>
+          <input type="text" id="name" name="name" placeholder="例: 田中太郎" required>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="studentId">学籍番号</label>
+          <input type="text" id="studentId" name="studentId" placeholder="例: 12345" required>
+        </div>
+
+        <div class="field">
+          <label class="field-label">クラス</label>
+          <div class="radio-group horizontal">
+            <label class="radio-label">
+              <input type="radio" name="class" value="A" required>
+              A組
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="class" value="B">
+              B組
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">委員の種類</label>
+          <div class="radio-group" id="committeeGroup">
+            <label class="radio-label">
+              <input type="radio" name="committee" value="総務委員" required>
+              <span class="radio-dot"></span>
+              総務委員
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="committee" value="文化祭委員">
+              <span class="radio-dot"></span>
+              文化祭委員
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="committee" value="スポーツフェスティバル委員">
+              <span class="radio-dot"></span>
+              スポーツフェスティバル委員
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="committee" value="学会委員">
+              <span class="radio-dot"></span>
+              学会委員
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">送信する</button>
+
+        <div class="message" id="formMessage"></div>
+      </form>
+    </div>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-card-title" id="statusTitle">現在の立候補状況</div>
+      <div class="no-selection-msg" id="noSelectionMsg">クラスと委員を選択すると、<br>立候補状況が表示されます</div>
+      <div id="slotInfo" style="display:none">
+        <div class="slot-count" id="slotCount"></div>
+        <ul class="candidate-list" id="candidateList"></ul>
+      </div>
+    </div>
+
+    <a href="/status.html" class="status-link">管理・状況確認ページへ →</a>
+  </div>
+
+  <script>
+    let pollTimer = null;
+
+    const form = document.getElementById('candidateForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const formMessage = document.getElementById('formMessage');
+    const noSelectionMsg = document.getElementById('noSelectionMsg');
+    const slotInfo = document.getElementById('slotInfo');
+    const slotCount = document.getElementById('slotCount');
+    const candidateList = document.getElementById('candidateList');
+    const statusTitle = document.getElementById('statusTitle');
+
+    function getSelectedClass() {
+      const el = document.querySelector('input[name="class"]:checked');
+      return el ? el.value : null;
+    }
+
+    function getSelectedCommittee() {
+      const el = document.querySelector('input[name="committee"]:checked');
+      return el ? el.value : null;
+    }
+
+    function showMessage(msg, type) {
+      formMessage.textContent = msg;
+      formMessage.className = 'message ' + type;
+      formMessage.style.display = 'block';
+      setTimeout(() => { formMessage.style.display = 'none'; }, 4000);
+    }
+
+    function statusLabel(status) {
+      if (status === 'selected') return '<span class="status-badge badge-selected">当選</span>';
+      if (status === 'not_selected') return '<span class="status-badge badge-not_selected">落選</span>';
+      return '<span class="status-badge badge-candidate">立候補中</span>';
+    }
+
+    async function fetchCandidates() {
+      const cls = getSelectedClass();
+      const committee = getSelectedCommittee();
+      if (!cls || !committee) return;
+
+      try {
+        const res = await fetch('/api/candidates');
+        if (!res.ok) return;
+        const all = await res.json();
+        const filtered = all.filter(c => c.class === cls && c.committee === committee);
+
+        const activeCount = filtered.filter(c => c.status === 'candidate').length;
+        const selectedCount = filtered.filter(c => c.status === 'selected').length;
+        const totalDisplay = activeCount + selectedCount;
+        const isFull = totalDisplay >= 2;
+
+        statusTitle.textContent = `${cls}組 ${committee} の状況`;
+        slotCount.innerHTML = `現在 <span class="count-num ${isFull ? 'count-full' : ''}">${activeCount}</span>名 立候補中 / 定員 2名`;
+
+        if (filtered.length === 0) {
+          candidateList.innerHTML = '<li class="empty-msg">まだ立候補者はいません</li>';
+        } else {
+          candidateList.innerHTML = filtered.map((c, i) => `
+            <li class="candidate-item">
+              <span class="candidate-num">${i + 1}</span>
+              <span class="candidate-name">${escapeHtml(c.name)}</span>
+              <span class="candidate-id">${escapeHtml(c.studentId)}</span>
+              ${statusLabel(c.status)}
+            </li>
+          `).join('');
+        }
+
+        noSelectionMsg.style.display = 'none';
+        slotInfo.style.display = 'block';
+      } catch (e) {
+        // silent fail on poll
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function startPolling() {
+      fetchCandidates();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(fetchCandidates, 3000);
+    }
+
+    function onSelectionChange() {
+      const cls = getSelectedClass();
+      const committee = getSelectedCommittee();
+      if (cls && committee) {
+        startPolling();
+      } else {
+        noSelectionMsg.style.display = 'block';
+        slotInfo.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('input[name="class"], input[name="committee"]').forEach(el => {
+      el.addEventListener('change', onSelectionChange);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+      const cls = getSelectedClass();
+      const committee = getSelectedCommittee();
+
+      if (!name || !studentId || !cls || !committee) {
+        showMessage('全ての項目を入力・選択してください。', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送信中...';
+
+      try {
+        const res = await fetch('/api/candidates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, studentId, class: cls, committee })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          showMessage(`${name} さんの立候補を受け付けました！`, 'success');
+          form.reset();
+          fetchCandidates();
+        } else {
+          showMessage(data.error || '送信に失敗しました。', 'error');
+        }
+      } catch (err) {
+        showMessage('サーバーへの接続に失敗しました。', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '送信する';
+      }
+    });
+  </script>
+</body>
+</html>

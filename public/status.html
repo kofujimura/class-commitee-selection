@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>委員選出 管理ページ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #2d3748;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .header-sub {
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .refresh-indicator {
+      font-size: 0.75rem;
+      color: #a0aec0;
+    }
+
+    .back-link {
+      color: #90cdf4;
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border: 1px solid #4a5568;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .back-link:hover {
+      background: #4a5568;
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 16px;
+      padding-left: 10px;
+      border-left: 4px solid #2b6cb0;
+    }
+
+    .class-section {
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .committee-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      overflow: hidden;
+    }
+
+    .committee-card-header {
+      padding: 14px 16px 10px;
+      background: #f7fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .committee-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    .committee-stats {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-top: 3px;
+    }
+
+    .committee-stats .stat-num {
+      font-weight: 700;
+      color: #2b6cb0;
+    }
+
+    .committee-card-body {
+      padding: 12px 14px;
+    }
+
+    .candidate-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f7fafc;
+      margin-bottom: 7px;
+      transition: background 0.2s;
+    }
+
+    .candidate-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .candidate-row:hover {
+      background: #edf2f7;
+    }
+
+    .candidate-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .candidate-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .candidate-sid {
+      font-size: 0.75rem;
+      color: #a0aec0;
+      margin-top: 1px;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-candidate { background: #bee3f8; color: #1a4f7a; }
+    .badge-selected { background: #c6f6d5; color: #1c6b3e; }
+    .badge-not_selected { background: #e2e8f0; color: #718096; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #fc8181;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: #fff5f5;
+      color: #c53030;
+    }
+
+    .empty-cell {
+      text-align: center;
+      color: #cbd5e0;
+      font-size: 0.85rem;
+      padding: 20px 0;
+    }
+
+    .lottery-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: #f6ad55;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.04em;
+    }
+
+    .lottery-btn:hover {
+      background: #ed8936;
+    }
+
+    .lottery-btn:active {
+      transform: scale(0.97);
+    }
+
+    .lottery-btn:disabled {
+      background: #e2e8f0;
+      color: #a0aec0;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2d3748;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      white-space: nowrap;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success { background: #276749; }
+    .toast.error { background: #c53030; }
+
+    .loading {
+      text-align: center;
+      color: #a0aec0;
+      padding: 60px 20px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>委員選出 管理ページ</h1>
+      <div class="header-sub">クラス委員選出システム</div>
+    </div>
+    <div class="header-right">
+      <span class="refresh-indicator" id="refreshIndicator">自動更新中...</span>
+      <a href="/" class="back-link">← 立候補フォームへ</a>
+    </div>
+  </header>
+
+  <div class="main" id="mainContent">
+    <div class="loading">データを読み込み中...</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CLASSES = ['A', 'B'];
+    const COMMITTEES = ['総務委員', '文化祭委員', 'スポーツフェスティバル委員', '学会委員'];
+    const SLOTS = 2;
+
+    let allCandidates = [];
+    let pollTimer = null;
+
+    const mainContent = document.getElementById('mainContent');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg, type = '') {
+      toast.textContent = msg;
+      toast.className = 'toast show ' + type;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.className = 'toast';
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function statusLabel(status) {
+      if (status === 'selected') return '<span class="status-badge badge-selected">当選</span>';
+      if (status === 'not_selected') return '<span class="status-badge badge-not_selected">落選</span>';
+      return '<span class="status-badge badge-candidate">立候補中</span>';
+    }
+
+    function renderAll(candidates) {
+      allCandidates = candidates;
+
+      let html = '';
+
+      for (const cls of CLASSES) {
+        html += `
+          <div class="class-section">
+            <div class="section-title">${cls}組</div>
+            <div class="grid">
+        `;
+
+        for (const committee of COMMITTEES) {
+          const members = candidates.filter(c => c.class === cls && c.committee === committee);
+          const activeCandidates = members.filter(c => c.status === 'candidate');
+          const showLottery = activeCandidates.length > SLOTS;
+
+          html += `
+            <div class="committee-card">
+              <div class="committee-card-header">
+                <div class="committee-name">${escapeHtml(committee)}</div>
+                <div class="committee-stats">
+                  立候補中: <span class="stat-num">${activeCandidates.length}</span>名
+                  ／ 定員: ${SLOTS}名
+                </div>
+              </div>
+              <div class="committee-card-body">
+          `;
+
+          if (members.length === 0) {
+            html += '<div class="empty-cell">立候補者なし</div>';
+          } else {
+            for (const c of members) {
+              html += `
+                <div class="candidate-row">
+                  <div class="candidate-info">
+                    <div class="candidate-name">${escapeHtml(c.name)}</div>
+                    <div class="candidate-sid">${escapeHtml(c.studentId)}</div>
+                  </div>
+                  ${statusLabel(c.status)}
+                  <button class="delete-btn" onclick="deleteCandidate('${escapeHtml(c.id)}')" title="削除">×</button>
+                </div>
+              `;
+            }
+          }
+
+          if (showLottery) {
+            html += `
+              <button class="lottery-btn" onclick="runLottery('${escapeHtml(cls)}', '${escapeHtml(committee)}', this)">
+                🎲 抽選する
+              </button>
+            `;
+          }
+
+          html += `
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+            </div>
+          </div>
+        `;
+      }
+
+      mainContent.innerHTML = html;
+    }
+
+    async function fetchAndRender() {
+      try {
+        const res = await fetch('/api/candidates');
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
+        renderAll(data);
+
+        const now = new Date();
+        document.getElementById('refreshIndicator').textContent =
+          `最終更新: ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+      } catch (e) {
+        // keep existing content on error
+        document.getElementById('refreshIndicator').textContent = '更新エラー';
+      }
+    }
+
+    async function deleteCandidate(id) {
+      if (!confirm('この立候補者を削除しますか？')) return;
+
+      try {
+        const res = await fetch(`/api/candidates/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('削除しました。', 'success');
+          await fetchAndRender();
+        } else {
+          showToast(data.error || '削除に失敗しました。', 'error');
+        }
+      } catch (e) {
+        showToast('サーバーへの接続に失敗しました。', 'error');
+      }
+    }
+
+    async function runLottery(cls, committee, btn) {
+      if (!confirm(`${cls}組 ${committee} の抽選を実行しますか？`)) return;
+
+      btn.disabled = true;
+      btn.textContent = '抽選中...';
+
+      try {
+        const encodedCommittee = encodeURIComponent(committee);
+        const res = await fetch(`/api/lottery/${encodeURIComponent(cls)}/${encodedCommittee}`, {
+          method: 'POST'
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showToast(`${cls}組 ${committee} の抽選が完了しました！`, 'success');
+          await fetchAndRender();
+        } else {
+          showToast(data.error || '抽選に失敗しました。', 'error');
+          btn.disabled = false;
+          btn.textContent = '🎲 抽選する';
+        }
+      } catch (e) {
+        showToast('サーバーへの接続に失敗しました。', 'error');
+        btn.disabled = false;
+        btn.textContent = '🎲 抽選する';
+      }
+    }
+
+    // Initial load and polling
+    fetchAndRender();
+    pollTimer = setInterval(fetchAndRender, 3000);
+  </script>
+</body>
+</html>
